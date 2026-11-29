@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ماشین‌حساب ترکیبیات</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#080b1f;--ink:#eef1ff;--muted:#9aa3d6;--cyan:#35e0ff;--coral:#ff6b8b;--glass:rgba(255,255,255,.07);--edge:rgba(255,255,255,.16);color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#1d1a52 0%,var(--bg) 60%);color:var(--ink);font-family:"Vazirmatn",Tahoma,system-ui,sans-serif;overflow-x:hidden;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+.floor{position:fixed;left:-50%;right:-50%;bottom:0;height:55vh;pointer-events:none;transform:perspective(400px) rotateX(62deg);transform-origin:50% 100%;background:repeating-linear-gradient(90deg,rgba(124,92,255,.35) 0 1px,transparent 1px 60px),repeating-linear-gradient(0deg,rgba(53,224,255,.3) 0 1px,transparent 1px 60px);-webkit-mask-image:linear-gradient(to top,#000 10%,transparent 90%);mask-image:linear-gradient(to top,#000 10%,transparent 90%)}
+main{position:relative;max-width:460px;margin:0 auto;padding:18px 18px 40px}
+h1{margin:0;text-align:center;font-size:26px;font-weight:800}
+.sub{margin:4px 0 0;text-align:center;color:var(--muted);font-size:14px;min-height:22px}
+.stage{height:170px;display:flex;align-items:center;justify-content:center;perspective:700px;margin-top:6px}
+.pop{transform-style:preserve-3d}
+.pop.go{animation:pop .45s ease-out}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.22)}100%{transform:scale(1)}}
+.cube{position:relative;width:90px;height:90px;transform-style:preserve-3d;animation:spin 14s linear infinite}
+@keyframes spin{from{transform:rotateX(-22deg) rotateY(0)}to{transform:rotateX(-22deg) rotateY(360deg)}}
+.face{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:42px;font-weight:800;border-radius:14px;border:1.5px solid var(--edge);background:linear-gradient(135deg,rgba(124,92,255,.55),rgba(53,224,255,.3));box-shadow:inset 0 0 24px rgba(255,255,255,.12),0 0 28px rgba(124,92,255,.35)}
+.f1{transform:translateZ(45px)}.f2{transform:rotateY(180deg) translateZ(45px)}.f3{transform:rotateY(90deg) translateZ(45px)}.f4{transform:rotateY(-90deg) translateZ(45px)}.f5{transform:rotateX(90deg) translateZ(45px)}.f6{transform:rotateX(-90deg) translateZ(45px)}
+.shadow{position:absolute;margin-top:130px;width:110px;height:18px;border-radius:50%;background:radial-gradient(closest-side,rgba(124,92,255,.5),transparent)}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 16px}
+.tab{font:inherit;font-weight:700;font-size:14px;color:var(--ink);background:var(--glass);border:1.5px solid var(--edge);border-radius:12px;padding:10px 4px;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.35);transition:transform .08s,box-shadow .08s}
+.tab.on{background:linear-gradient(180deg,#8d70ff,#6a46f0);border-color:transparent;box-shadow:0 4px 0 #3d26a8}
+.tab:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.35)}
+.tab:focus-visible,.copy:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.fields.one{grid-template-columns:1fr}
+.field label{display:block;font-size:13px;color:var(--muted);margin:0 4px 6px}
+input{width:100%;min-width:0;font:inherit;font-size:28px;font-weight:800;text-align:center;direction:ltr;color:var(--ink);background:rgba(0,0,0,.35);border:1.5px solid var(--edge);border-radius:14px;padding:10px 8px;box-shadow:inset 0 4px 10px rgba(0,0,0,.5)}
+input.txt{font-size:22px;text-align:left}
+input:focus{outline:none;border-color:var(--cyan);box-shadow:inset 0 4px 10px rgba(0,0,0,.5),0 0 0 3px rgba(53,224,255,.25)}
+.step{margin-bottom:16px}
+.step .lbl{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;margin:0 2px 8px}
+.step .num{width:24px;height:24px;border-radius:50%;background:linear-gradient(180deg,#8d70ff,#6a46f0);color:#fff;font-size:13px;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 2px 0 #3d26a8}
+.step .tabs{margin:0}
+.hint{font-size:13px;color:var(--muted);margin:8px 4px 0;line-height:1.8}
+.deck{margin-top:22px;perspective:900px;display:grid;gap:14px}
+.card{position:relative;transform-style:preserve-3d;transition:transform .2s ease-out;border-radius:20px;padding:16px 18px;background:var(--glass);border:1.5px solid var(--edge);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 18px 30px rgba(0,0,0,.4)}
+.card.main{background:linear-gradient(135deg,rgba(124,92,255,.35),rgba(53,224,255,.18));border-color:rgba(53,224,255,.5)}
+.card h2{margin:0 0 4px;font-size:14px;font-weight:700;color:var(--muted);transform:translateZ(18px)}
+.val{font-size:30px;font-weight:800;line-height:1.35;word-break:break-all;transform:translateZ(34px);text-shadow:0 6px 18px rgba(0,0,0,.45)}
+.card.main .val{color:var(--cyan);font-size:34px}
+.val.s{font-size:20px;color:#ffc1d0;line-height:1.9;word-break:normal}
+.val.m{color:#d6ccff}
+.val.l{font-size:17px;color:#ffc1d0;direction:ltr;text-align:left;line-height:1.9;word-break:normal;overflow-wrap:anywhere}
+.f{margin-top:6px;font-size:13px;color:var(--muted);direction:ltr;text-align:right;transform:translateZ(10px)}
+.copy{margin-top:12px;font:inherit;font-weight:700;color:#06232b;background:linear-gradient(180deg,#6df0ff,#27c7e4);border:0;border-radius:11px;padding:9px 16px;cursor:pointer;box-shadow:0 4px 0 #14808f,0 8px 12px rgba(0,0,0,.4);transform:translateZ(24px)}
+.copy:active{box-shadow:0 1px 0 #14808f}
+.err{margin-top:20px;text-align:center;font-weight:700;color:var(--coral);background:rgba(255,107,139,.1);border:1.5px solid rgba(255,107,139,.4);border-radius:14px;padding:14px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){.cube{animation:none;transform:rotateX(-22deg) rotateY(-30deg)}.pop.go{animation:none}.card{transition:none}}
+</style>
+</head>
+<body>
+<div class="floor" aria-hidden="true"></div>
+<main>
+  <h1>ماشین‌حساب ترکیبیات</h1>
+  <p class="sub" id="sub"></p>
+  <div class="stage" aria-hidden="true">
+    <div class="pop" id="pop"><div class="cube">
+      <div class="face f1">C</div><div class="face f2">P</div><div class="face f3">n</div><div class="face f4">r</div><div class="face f5">✦</div><div class="face f6">❖</div>
+    </div></div>
+    <div class="shadow"></div>
+  </div>
+
+  <div class="tabs" id="tabs">
+    <button class="tab on" data-p="comb">ترکیب و ترتیب</button>
+    <button class="tab" data-p="multi">گردایه</button>
+    <button class="tab" data-p="seq">دنباله</button>
+    <button class="tab" data-p="group">تقسیم به گروه‌ها</button>
+  </div>
+
+  <section id="p-comb">
+    <div class="fields">
+      <div class="field"><label for="n1">n (کل)</label><input id="n1" inputmode="numeric" autocomplete="off" value="10"></div>
+      <div class="field"><label for="r1">r (انتخاب)</label><input id="r1" inputmode="numeric" autocomplete="off" value="3"></div>
+    </div>
+    <div class="err" id="e1" hidden></div>
+    <div class="deck" id="o1">
+      <div class="card main"><h2>ترکیب</h2><div class="val" id="c1">—</div><div class="f">C(n, r) = n! / (r! × (n−r)!)</div><button class="copy">کپی نتیجه</button></div>
+      <div class="card"><h2>ترتیب (جایگشت)</h2><div class="val m" id="p1">—</div><div class="f">P(n, r) = n! / (n−r)!</div></div>
+      <div class="card"><h2>فاکتوریل n</h2><div class="val s" id="f1v">—</div></div>
+    </div>
+  </section>
+
+  <section id="p-multi" hidden>
+    <div class="fields">
+      <div class="field"><label for="n2">n (اعضای مجموعه)</label><input id="n2" inputmode="numeric" autocomplete="off" value="3"></div>
+      <div class="field"><label for="r2">r (تعداد انتخاب‌ها)</label><input id="r2" inputmode="numeric" autocomplete="off" value="5"></div>
+    </div>
+    <div class="err" id="e2" hidden></div>
+    <div class="deck" id="o2">
+      <div class="card main"><h2>تعداد گردایه‌ها</h2><div class="val" id="v2">—</div><div class="f">C(n + r − 1, n − 1)</div><button class="copy">کپی نتیجه</button></div>
+      <div class="card"><h2>جای‌گذاری</h2><div class="val s" id="s2">—</div></div>
+    </div>
+  </section>
+
+  <section id="p-seq" hidden>
+    <div class="fields">
+      <div class="field"><label for="n3">n (اعضای مجموعه)</label><input id="n3" inputmode="numeric" autocomplete="off" value="3"></div>
+      <div class="field"><label for="r3">r (طول دنباله)</label><input id="r3" inputmode="numeric" autocomplete="off" value="2"></div>
+    </div>
+    <div class="err" id="e3" hidden></div>
+    <div class="deck" id="o3">
+      <div class="card main"><h2>تعداد r-دنباله‌ها</h2><div class="val" id="v3">—</div><div class="f">n^r</div><button class="copy">کپی نتیجه</button></div>
+      <div class="card"><h2>همهٔ دنباله‌ها</h2><div class="val l" id="l3">—</div></div>
+    </div>
+  </section>
+
+  <section id="p-group" hidden>
+    <div class="step">
+      <div class="lbl"><span class="num">۱</span>n (تعداد کل افراد)</div>
+      <input id="n4" inputmode="numeric" autocomplete="off" value="21" aria-label="n">
+    </div>
+    <div class="step">
+      <div class="lbl"><span class="num">۲</span>گروه‌ها (اندازه:تعداد)</div>
+      <input id="g4" class="txt" autocomplete="off" value="3:2, 5:3" aria-label="گروه‌ها">
+      <p class="hint">مثلاً 3:2 یعنی دو گروهِ ۳ نفره. گروه‌ها را با ویرگول جدا کن. هر کسی که جایی نباشد خودکار گروه ۱ نفره می‌شود.</p>
+    </div>
+    <div class="step">
+      <div class="lbl"><span class="num">۳</span>نوع گروه‌ها</div>
+      <div class="tabs" id="gmode">
+        <button class="tab on" data-g="un">گروه‌ها بی‌اسم</button>
+        <button class="tab" data-g="dist">گروه‌ها متمایز</button>
+      </div>
+    </div>
+    <div class="err" id="e4" hidden></div>
+    <div class="deck" id="o4">
+      <div class="card main"><h2>تعداد حالت‌ها</h2><div class="val" id="v4">—</div><div class="f" id="f4">—</div><button class="copy">کپی نتیجه</button></div>
+      <div class="card"><h2>تقسیم‌بندی</h2><div class="val s" id="s4">—</div></div>
+      <div class="card"><h2>فرمول با اعداد</h2><div class="val l" id="m4">—</div></div>
+    </div>
+  </section>
+</main>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i);};
+  var pop=$("pop"),last="",gmode="un";
+  var subs={
+    comb:"n را کل اعضا و r را تعداد انتخابی بگذار.",
+    multi:"n تعداد اعضای مجموعه و r تعداد انتخاب‌هاست؛ تکرار مجاز است.",
+    seq:"n تعداد اعضای مجموعه و r طول دنباله است؛ تکرار مجاز است.",
+    group:"n نفر را بین گروه‌هایی با اندازهٔ مشخص تقسیم کن."
+  };
+  var F=[1n];
+  function fact(n){for(var i=F.length;i<=n;i++){F.push(F[i-1]*BigInt(i));}return F[n];}
+  function norm(s){return s.replace(/[۰-۹]/g,function(d){return String("۰۱۲۳۴۵۶۷۸۹".indexOf(d));}).replace(/[٠-٩]/g,function(d){return String("٠١٢٣٤٥٦٧٨٩".indexOf(d));}).trim();}
+  function fmtBig(b){var s=b.toString();return s.length>60?s.slice(0,12)+"… ("+s.length+" رقم)":s.replace(/\B(?=(\d{3})+(?!\d))/g,",");}
+  function show(e,o,msg){if(msg){e.textContent=msg;e.hidden=false;o.hidden=true;}else{e.hidden=true;o.hidden=false;}}
+  function bump(){pop.classList.remove("go");void pop.offsetWidth;pop.classList.add("go");}
+  function binom(n,k){k=Math.min(k,n-k);var c=1n,i;for(i=1;i<=k;i++){c=c*BigInt(n-k+i)/BigInt(i);}return c;}
+  function ints(a,b,e,o){
+    var x=norm(a.value),y=norm(b.value);
+    if(x===""||y===""){show(e,o,"هر دو عدد را وارد کن.");return null;}
+    if(!/^\d+$/.test(x)||!/^\d+$/.test(y)){show(e,o,"فقط عدد صحیح و نامنفی وارد کن.");return null;}
+    var n=parseInt(x,10),r=parseInt(y,10);
+    if(n>2000||r>2000){show(e,o,"عددها حداکثر ۲۰۰۰ می‌توانند باشند.");return null;}
+    return [n,r];
+  }
+
+  function calcComb(){
+    var v=ints($("n1"),$("r1"),$("e1"),$("o1"));if(!v)return;
+    var n=v[0],r=v[1];
+    if(r>n){show($("e1"),$("o1"),"r نمی‌تواند از n بزرگ‌تر باشد.");return;}
+    show($("e1"),$("o1"),"");
+    var c=binom(n,r),p=fact(n)/fact(n-r);
+    last=c.toString();
+    $("c1").textContent=fmtBig(c);$("p1").textContent=fmtBig(p);$("f1v").textContent=fmtBig(fact(n));
+    bump();
+  }
+
+  function calcMulti(){
+    var v=ints($("n2"),$("r2"),$("e2"),$("o2"));if(!v)return;
+    var n=v[0],r=v[1];
+    if(n<1){show($("e2"),$("o2"),"تعداد اعضای مجموعه باید حداقل ۱ باشد.");return;}
+    show($("e2"),$("o2"),"");
+    var top=n+r-1,res=binom(top,n-1);
+    last=res.toString();
+    $("v2").textContent=fmtBig(res);
+    $("s2").textContent="C("+n+"+"+r+"−1, "+n+"−1) = C("+top+", "+(n-1)+")";
+    bump();
+  }
+
+  function listSeq(n,r,total){
+    var out=[],idx=[],i,c,p;
+    for(i=0;i<r;i++){idx.push(1);}
+    for(c=0;c<total;c++){
+      out.push("("+idx.join(",")+")");
+      p=r-1;
+      while(p>=0){if(idx[p]<n){idx[p]++;break;}idx[p]=1;p--;}
+    }
+    return out.join("  ");
+  }
+  function calcSeq(){
+    var v=ints($("n3"),$("r3"),$("e3"),$("o3"));if(!v)return;
+    var n=v[0],r=v[1];
+    if(n<1||r<1){show($("e3"),$("o3"),"n و r باید حداقل ۱ باشند.");return;}
+    show($("e3"),$("o3"),"");
+    var total=BigInt(n)**BigInt(r);
+    last=total.toString();
+    $("v3").textContent=fmtBig(total);
+    $("l3").textContent=total<=36n?listSeq(n,r,Number(total)):"برای دیدن همهٔ دنباله‌ها عددها را کوچک‌تر بگیر (حداکثر ۳۶ حالت).";
+    bump();
+  }
+
+  function calcGroup(){
+    var e=$("e4"),o=$("o4"),un=(gmode==="un");
+    var ns=norm($("n4").value);
+    if(!/^\d+$/.test(ns)){show(e,o,"n را به‌صورت عدد صحیح وارد کن.");return;}
+    var n=parseInt(ns,10);
+    if(n<1||n>2000){show(e,o,"n باید بین ۱ و ۲۰۰۰ باشد.");return;}
+    var raw=norm($("g4").value).replace(/[،؛;]/g,",").replace(/\n/g,",");
+    var toks=raw.split(/[,\s]+/).filter(function(t){return t!=="";});
+    var map={},used=0,i,m,size,cnt;
+    for(i=0;i<toks.length;i++){
+      m=/^(\d+)(?:[:xX×*](\d+))?$/.exec(toks[i]);
+      if(!m){show(e,o,"فرمت «"+toks[i]+"» درست نیست. به شکل اندازه:تعداد بنویس، مثل 3:2");return;}
+      size=parseInt(m[1],10);cnt=m[2]?parseInt(m[2],10):1;
+      if(size<1||cnt<1){show(e,o,"اندازه و تعداد گروه باید حداقل ۱ باشند.");return;}
+      used+=size*cnt;
+      if(used>n){show(e,o,"مجموع افراد گروه‌ها ("+used+") از n بیشتر شده است.");return;}
+      map[size]=(map[size]||0)+cnt;
+    }
+    var rest=n-used;
+    if(rest>0){map[1]=(map[1]||0)+rest;}
+    show(e,o,"");
+    var sizes=Object.keys(map).map(Number).sort(function(a,b){return a-b;});
+    var den=1n,parts=[],desc=[],groups=0;
+    sizes.forEach(function(s){
+      var c=map[s];
+      groups+=c;
+      den*=fact(s)**BigInt(c);
+      var t="("+s+"!)"+(c>1?"^"+c:"");
+      if(un&&c>1){den*=fact(c);t+=" "+c+"!";}
+      parts.push(t);
+      desc.push(c+" گروه "+s+" نفره");
+    });
+    var res=fact(n)/den;
+    last=res.toString();
+    $("v4").textContent=fmtBig(res);
+    $("f4").textContent=un?"n! / ((n1!)^p1 p1! (n2!)^p2 p2! ...)":"n! / ((n1!)^p1 (n2!)^p2 ...)";
+    $("s4").textContent=desc.join("، ")+" (جمع: "+n+" نفر، "+groups+" گروه)";
+    $("m4").textContent=n+"! / ("+parts.join(" ")+")";
+    bump();
+  }
+
+  var calcs={comb:calcComb,multi:calcMulti,seq:calcSeq,group:calcGroup};
+  var keys=["comb","multi","seq","group"];
+  function setTab(p){
+    Array.prototype.forEach.call(document.querySelectorAll("#tabs .tab"),function(b){b.classList.toggle("on",b.dataset.p===p);});
+    keys.forEach(function(k){$("p-"+k).hidden=(k!==p);});
+    $("sub").textContent=subs[p];
+    calcs[p]();
+  }
+  Array.prototype.forEach.call(document.querySelectorAll("#tabs .tab"),function(b){b.addEventListener("click",function(){setTab(b.dataset.p);});});
+  Array.prototype.forEach.call(document.querySelectorAll("#gmode .tab"),function(b){
+    b.addEventListener("click",function(){
+      gmode=b.dataset.g;
+      Array.prototype.forEach.call(document.querySelectorAll("#gmode .tab"),function(x){x.classList.toggle("on",x===b);});
+      calcGroup();
+    });
+  });
+  ["n1","r1"].forEach(function(i){$(i).addEventListener("input",calcComb);});
+  ["n2","r2"].forEach(function(i){$(i).addEventListener("input",calcMulti);});
+  ["n3","r3"].forEach(function(i){$(i).addEventListener("input",calcSeq);});
+  ["n4","g4"].forEach(function(i){$(i).addEventListener("input",calcGroup);});
+  Array.prototype.forEach.call(document.querySelectorAll(".copy"),function(b){
+    b.addEventListener("click",function(){
+      try{navigator.clipboard.writeText(last).then(function(){b.textContent="کپی شد";setTimeout(function(){b.textContent="کپی نتیجه";},1200);});}catch(e){}
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll(".card"),function(card){
+    card.addEventListener("pointermove",function(ev){
+      var b=card.getBoundingClientRect(),x=(ev.clientX-b.left)/b.width-.5,y=(ev.clientY-b.top)/b.height-.5;
+      card.style.transform="rotateY("+(x*14)+"deg) rotateX("+(-y*14)+"deg)";
+    });
+    ["pointerleave","pointercancel"].forEach(function(ev){card.addEventListener(ev,function(){card.style.transform="";});});
+  });
+  setTab("comb");
+})();
+</script>
+</body>
+  </html>
